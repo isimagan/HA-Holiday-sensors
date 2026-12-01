@@ -46,6 +46,11 @@
         "name": "Stop"
       }
     },
+    "number": {
+      "number_of_days": {
+        "name": "Number of days"
+      }
+    },
     "time": {
       "time_home": {
         "name": "Time home"
