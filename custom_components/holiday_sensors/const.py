@@ -20,4 +20,10 @@ FRONTEND_MODULE_URL = (
 FRONTEND_STATIC_URL = "/api/holiday_sensors/holiday-time-more-info.js"
 MORE_INFO_ELEMENT = "holiday-time-more-info"
 
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.DATE, Platform.SENSOR, Platform.TIME]
+PLATFORMS = [
+    Platform.BINARY_SENSOR,
+    Platform.DATE,
+    Platform.NUMBER,
+    Platform.SENSOR,
+    Platform.TIME,
+]

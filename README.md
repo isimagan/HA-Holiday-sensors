@@ -7,7 +7,8 @@ Holiday Sensors is a Home Assistant integration for keeping track of a holiday p
 The integration creates:
 
 - `date.holiday_sensor_start`: editable first day of the holiday
-- `date.holiday_sensor_stop`: editable day of the journey home, with `numberOfDays` equal to the difference between the stop and start dates
+- `date.holiday_sensor_stop`: editable day of the journey home
+- `number.holiday_sensor_number_of_days`: editable duration in whole days (minimum 1). It shows `stop - start`, and setting it updates `stop` to `start + duration`. Its unit is `days` and its `pluralUnitName` attribute is `day` at 1 and `days` otherwise.
 - `time.holiday_sensor_time_home`: editable expected arrival time, with `homeDate` containing the home date and time as an ISO timestamp
 - `binary_sensor.holiday_sensor_now`: on from the start date up to, but not including, the home date; unavailable after the home date
 - `binary_sensor.holiday_sensor_lastday`: on only on the home date
@@ -44,4 +45,4 @@ The initial defaults are two days before today, one day before today, and `12:00
 
 ## Entity naming
 
-Entity names are Start, Stop, Time home, Now, Last day, and Countdown. New default entity IDs use the `holiday_sensor_` prefix. Known previous default IDs are migrated on setup, while custom IDs and occupied target IDs are preserved. Unique IDs remain unchanged. Review dashboards, automations, scripts, and templates that reference old entity IDs after upgrading; YAML references are not rewritten by this integration.
+Entity names are Start, Stop, Number of days, Time home, Now, Last day, and Countdown. New default entity IDs use the `holiday_sensor_` prefix. Known previous default IDs are migrated on setup, while custom IDs and occupied target IDs are preserved. Unique IDs remain unchanged. Review dashboards, automations, scripts, and templates that reference old entity IDs after upgrading; YAML references are not rewritten by this integration.

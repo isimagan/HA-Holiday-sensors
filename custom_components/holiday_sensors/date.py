@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date
 
 from homeassistant.components.date import DateEntity
 from homeassistant.config_entries import ConfigEntry
@@ -12,6 +12,7 @@ from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import CONF_HOLIDAY_START, CONF_HOLIDAY_STOP, DOMAIN
+from .dates import async_store_date
 
 
 async def async_setup_entry(
@@ -45,17 +46,6 @@ class HolidayDateEntity(DateEntity):
             configuration_url="https://github.com/isimagan/HA-Holiday-sensors",
         )
 
-    async def _async_store_value(self, key: str, value: date) -> None:
-        """Store a date and reload all related entities."""
-        data = dict(self._entry.data)
-        data[key] = value.isoformat()
-        if key == CONF_HOLIDAY_START:
-            stop = date.fromisoformat(data[CONF_HOLIDAY_STOP])
-            if stop <= value:
-                data[CONF_HOLIDAY_STOP] = (value + timedelta(days=1)).isoformat()
-        self.hass.config_entries.async_update_entry(self._entry, data=data)
-        await self.hass.config_entries.async_reload(self._entry.entry_id)
-
 
 class HolidayStartDate(HolidayDateEntity):
     """Editable holiday start date."""
@@ -76,7 +66,7 @@ class HolidayStartDate(HolidayDateEntity):
 
     async def async_set_value(self, value: date) -> None:
         """Set departure, moving the home date forward when needed."""
-        await self._async_store_value(CONF_HOLIDAY_START, value)
+        await async_store_date(self.hass, self._entry, CONF_HOLIDAY_START, value)
 
 
 class HolidayStopDate(HolidayDateEntity):
@@ -96,15 +86,9 @@ class HolidayStopDate(HolidayDateEntity):
         """Return the holiday stop date."""
         return date.fromisoformat(self._entry.data[CONF_HOLIDAY_STOP])
 
-    @property
-    def extra_state_attributes(self) -> dict[str, int]:
-        """Return the configured holiday length in days."""
-        start = date.fromisoformat(self._entry.data[CONF_HOLIDAY_START])
-        return {"numberOfDays": (self.native_value - start).days}
-
     async def async_set_value(self, value: date) -> None:
         """Set the holiday stop date."""
         start = date.fromisoformat(self._entry.data[CONF_HOLIDAY_START])
         if value <= start:
             raise HomeAssistantError("Holiday stop must be after holiday start")
-        await self._async_store_value(CONF_HOLIDAY_STOP, value)
+        await async_store_date(self.hass, self._entry, CONF_HOLIDAY_STOP, value)
