@@ -7,7 +7,7 @@ Holiday Sensors is a Home Assistant integration for keeping track of a holiday p
 The integration creates:
 
 - `date.holiday_sensor_start`: editable first day of the holiday
-- `date.holiday_sensor_stop`: editable day of the journey home, with `numberOfDays` equal to the difference between the stop and start dates
+- `date.holiday_sensor_stop`: editable day of the journey home
 - `number.holiday_sensor_number_of_days`: editable duration in whole days (minimum 1). It shows `stop - start`, and setting it updates `stop` to `start + duration`. Its unit is `days` and its `pluralUnitName` attribute is `day` at 1 and `days` otherwise.
 - `time.holiday_sensor_time_home`: editable expected arrival time, with `homeDate` containing the home date and time as an ISO timestamp
 - `binary_sensor.holiday_sensor_now`: on from the start date up to, but not including, the home date; unavailable after the home date

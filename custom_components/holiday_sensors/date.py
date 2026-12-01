@@ -12,7 +12,7 @@ from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import CONF_HOLIDAY_START, CONF_HOLIDAY_STOP, DOMAIN
-from .dates import async_store_date, number_of_days
+from .dates import async_store_date
 
 
 async def async_setup_entry(
@@ -85,11 +85,6 @@ class HolidayStopDate(HolidayDateEntity):
     def native_value(self) -> date:
         """Return the holiday stop date."""
         return date.fromisoformat(self._entry.data[CONF_HOLIDAY_STOP])
-
-    @property
-    def extra_state_attributes(self) -> dict[str, int]:
-        """Return the configured holiday length in days."""
-        return {"numberOfDays": number_of_days(self._entry)}
 
     async def async_set_value(self, value: date) -> None:
         """Set the holiday stop date."""
