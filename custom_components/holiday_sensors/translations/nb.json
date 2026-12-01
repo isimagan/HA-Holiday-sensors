@@ -56,12 +56,12 @@
         "name": "Now"
       },
       "lastday": {
-        "name": "Siste dag"
+        "name": "Last day"
       }
     },
     "sensor": {
       "countdown": {
-        "name": "Nedtelling"
+        "name": "Countdown"
       }
     }
   }
