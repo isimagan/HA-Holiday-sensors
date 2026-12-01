@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Any
 
 from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.config_entries import ConfigEntry
@@ -21,22 +20,22 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the current-holiday binary sensor."""
-    async_add_entities([HolidayNowBinarySensor(entry)])
+    """Set up the holiday binary sensors."""
+    async_add_entities([HolidayNowBinarySensor(entry), HolidayLastDayBinarySensor(entry)])
 
 
-class HolidayNowBinarySensor(BinarySensorEntity):
-    """Whether today falls within the configured holiday period."""
+class HolidayBinarySensor(BinarySensorEntity):
+    """Base class for binary sensors that update at local midnight."""
 
-    _attr_translation_key = "now"
     _attr_should_poll = False
     _attr_has_entity_name = True
 
-    def __init__(self, entry: ConfigEntry) -> None:
+    def __init__(self, entry: ConfigEntry, key: str) -> None:
         """Initialize the holiday binary sensor."""
         self._entry = entry
-        self.entity_id = "binary_sensor.holiday_sensor_now"
-        self._attr_unique_id = f"{entry.entry_id}_holiday_now"
+        self.entity_id = f"binary_sensor.holiday_sensor_{key}"
+        self._attr_unique_id = f"{entry.entry_id}_holiday_{key}"
+        self._attr_translation_key = key
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
@@ -44,11 +43,6 @@ class HolidayNowBinarySensor(BinarySensorEntity):
             model="Holiday Sensors",
             configuration_url="https://github.com/isimagan/HA-Holiday-sensors",
         )
-
-    @property
-    def _start(self) -> date:
-        """Return the configured holiday start date."""
-        return date.fromisoformat(self._entry.data[CONF_HOLIDAY_START])
 
     @property
     def _stop(self) -> date:
@@ -59,34 +53,6 @@ class HolidayNowBinarySensor(BinarySensorEntity):
     def _today(self) -> date:
         """Return today's date in Home Assistant's time zone."""
         return dt_util.now().date()
-
-    @property
-    def available(self) -> bool:
-        """Return whether the holiday has not ended."""
-        return self._today <= self._stop
-
-    @property
-    def is_on(self) -> bool:
-        """Return whether the holiday is active."""
-        return self._start <= self._today < self._stop
-
-    @property
-    def icon(self) -> str:
-        """Return an icon matching the current state."""
-        return "mdi:weather-sunny" if self.is_on else "mdi:weather-sunny-off"
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        """Return holiday counters and flags."""
-        today = self._today
-        start = self._start
-        stop = self._stop
-        return {
-            "lastDay": today == stop,
-            "dayNumber": (today - start).days,
-            "daysLeft": (stop - today).days,
-            "numberOfDays": (stop - start).days,
-        }
 
     async def async_added_to_hass(self) -> None:
         """Update the state when the local date changes."""
@@ -110,3 +76,55 @@ class HolidayNowBinarySensor(BinarySensorEntity):
     def _handle_midnight(self, now: datetime) -> None:
         """Write a fresh state at local midnight."""
         self.async_write_ha_state()
+
+
+class HolidayNowBinarySensor(HolidayBinarySensor):
+    """Whether today falls within the configured holiday period."""
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        """Initialize the current-holiday sensor."""
+        super().__init__(entry, "now")
+
+    @property
+    def _start(self) -> date:
+        """Return the configured holiday start date."""
+        return date.fromisoformat(self._entry.data[CONF_HOLIDAY_START])
+
+    @property
+    def available(self) -> bool:
+        """Return whether the holiday has not ended."""
+        return self._today <= self._stop
+
+    @property
+    def is_on(self) -> bool:
+        """Return whether the holiday is active."""
+        return self._start <= self._today < self._stop
+
+    @property
+    def icon(self) -> str:
+        """Return an icon matching the current state."""
+        return "mdi:weather-sunny" if self.is_on else "mdi:weather-sunny-off"
+
+    @property
+    def extra_state_attributes(self) -> dict[str, int]:
+        """Return zero through departure, then the configured holiday length."""
+        start = self._start
+        return {"dayNumber": 0 if self._today <= start else (self._stop - start).days}
+
+
+class HolidayLastDayBinarySensor(HolidayBinarySensor):
+    """Whether today is the configured home date."""
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        """Initialize the last-day sensor."""
+        super().__init__(entry, "lastday")
+
+    @property
+    def is_on(self) -> bool:
+        """Return whether today is the home date."""
+        return self._today == self._stop
+
+    @property
+    def icon(self) -> str:
+        """Return an icon matching the current state."""
+        return "mdi:airplane-clock" if self.is_on else "mdi:alarm-off"

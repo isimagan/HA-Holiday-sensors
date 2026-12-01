@@ -54,6 +54,14 @@
     "binary_sensor": {
       "now": {
         "name": "Now"
+      },
+      "lastday": {
+        "name": "Siste dag"
+      }
+    },
+    "sensor": {
+      "countdown": {
+        "name": "Nedtelling"
       }
     }
   }
