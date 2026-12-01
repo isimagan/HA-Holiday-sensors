@@ -7,22 +7,17 @@ Holiday Sensors is a Home Assistant integration for keeping track of a holiday p
 The integration creates:
 
 - `date.holiday_sensor_start`: editable first day of the holiday
-- `date.holiday_sensor_stop`: editable day of the journey home
+- `date.holiday_sensor_stop`: editable day of the journey home, with `numberOfDays` equal to the difference between the stop and start dates
 - `time.holiday_sensor_time_home`: editable expected arrival time, with `homeDate` containing the home date and time as an ISO timestamp
 - `binary_sensor.holiday_sensor_now`: on from the start date up to, but not including, the home date; unavailable after the home date
+- `binary_sensor.holiday_sensor_lastday`: on only on the home date
+- `sensor.holiday_sensor_countdown`: days until departure (`1 dag`, `2 dager`, and so on), `I dag` on the start date, and unavailable after the start date
 
 The time entity also provides `homeToday`, which is true when the local date matches the date portion of `homeDate` and updates at local midnight.
 
 The more-info dialog for `time.holiday_sensor_time_home` displays the localized home date below the time control.
 
-`binary_sensor.holiday_sensor_now` provides these attributes:
-
-- `lastDay`: whether today is the home date
-- `dayNumber`: whole days since the start date; the start date is day 0
-- `daysLeft`: whole days until the home date
-- `numberOfDays`: the difference in whole days between the start and home dates
-
-For a holiday starting Friday with a home date on Sunday, `dayNumber` is 0 on Friday, 1 on Saturday, and 2 on Sunday. `numberOfDays` is 2.
+`binary_sensor.holiday_sensor_now` provides `dayNumber`. It is 0 through the start date and equals `stop - start` after the start date. For a holiday starting Friday with a home date on Sunday, `dayNumber` is 0 on Friday and 2 on both Saturday and Sunday.
 
 The detailed design and example automations are available in the [plan directory](plan/).
 
@@ -49,4 +44,4 @@ The initial defaults are two days before today, one day before today, and `12:00
 
 ## Entity naming
 
-Entity names are Start, Stop, Time home, and Now. New default entity IDs use the `holiday_sensor_` prefix. Known previous default IDs are migrated on setup, while custom IDs and occupied target IDs are preserved. Unique IDs remain unchanged. Review dashboards, automations, scripts, and templates that reference old entity IDs after upgrading; YAML references are not rewritten by this integration.
+Entity names are Start, Stop, Time home, Now, Last day, and Countdown. New default entity IDs use the `holiday_sensor_` prefix. Known previous default IDs are migrated on setup, while custom IDs and occupied target IDs are preserved. Unique IDs remain unchanged. Review dashboards, automations, scripts, and templates that reference old entity IDs after upgrading; YAML references are not rewritten by this integration.

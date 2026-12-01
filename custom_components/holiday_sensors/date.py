@@ -96,6 +96,12 @@ class HolidayStopDate(HolidayDateEntity):
         """Return the holiday stop date."""
         return date.fromisoformat(self._entry.data[CONF_HOLIDAY_STOP])
 
+    @property
+    def extra_state_attributes(self) -> dict[str, int]:
+        """Return the configured holiday length in days."""
+        start = date.fromisoformat(self._entry.data[CONF_HOLIDAY_START])
+        return {"numberOfDays": (self.native_value - start).days}
+
     async def async_set_value(self, value: date) -> None:
         """Set the holiday stop date."""
         start = date.fromisoformat(self._entry.data[CONF_HOLIDAY_START])
